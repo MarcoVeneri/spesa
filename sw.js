@@ -1,5 +1,5 @@
-const CACHE='spesa-v24';
-const ASSETS=['./','./index.html','./styles.css?v=24','./large-screen.css?v=2','./theme-soft.css?v=2','./list-mode.css?v=2','./app.js?v=24','./delete-fix.js?v=2','./manifest.webmanifest','./icon.svg'];
+const CACHE='spesa-v25-apple2027';
+const ASSETS=['./','./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./app.js?v=24','./delete-fix.js?v=2','./manifest.webmanifest','./icon.svg'];
 
 const FAST_CACHE=CACHE+"-fast1";
 const scope=new URL(self.registration.scope);
@@ -21,6 +21,7 @@ self.addEventListener("fetch",e=>{
  const c=caches.open(FAST_CACHE);
  const live=c.then(async cache=>{const res=await fetch(req,{cache:data?"no-store":"no-cache"});if(res.ok)await cache.put(key,res.clone());return res;});
  const cached=c.then(cache=>cache.match(key));
+ if(req.mode==='navigate'){e.respondWith(live.catch(async()=>await cached||Response.error()));return;}
  if(data){e.respondWith(live.catch(async()=>await cached||Response.error()));return;}
  e.waitUntil(live.then(()=>{},()=>{}));
  e.respondWith(cached.then(hit=>hit||live).catch(()=>Response.error()));
