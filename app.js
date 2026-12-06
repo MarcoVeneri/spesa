@@ -234,16 +234,16 @@ function mixDeleteColor(progress){
   return 'rgb('+v.join(',')+')';
 }
 function resetSwipe(row,animate=true){
-  if(!row)return;
+  if(!row||row.classList.contains('removing'))return;
   const item=row.querySelector('.item');
   const action=row.querySelector('.deleteAction');
   if(!item||!action)return;
-  item.style.transition=animate?'transform .18s cubic-bezier(.22,.8,.32,1)':'none';
-  action.style.transition=animate?'width .18s cubic-bezier(.22,.8,.32,1),background-color .18s ease':'none';
-  item.style.transform='translateX(0px)';
-  action.style.width='0px';
-  action.style.backgroundColor='rgb(92,85,87)';
   row.classList.remove('dragging','armed');
+  item.style.transition=animate?'transform .18s cubic-bezier(.22,.8,.32,1)':'none';
+  item.style.removeProperty('transform');
+  action.style.removeProperty('transition');
+  action.style.removeProperty('width');
+  action.style.removeProperty('background-color');
 }
 function commitSwipe(row,item,action){
   row.classList.remove('dragging');
@@ -261,53 +261,48 @@ function bindSwipe(row){
   const item=row.querySelector('.item');
   const action=row.querySelector('.deleteAction');
   if(!item||!action)return;
-  let sx=0,sy=0,dragging=false,horizontal=false,committed=false;
+  let sx=0,sy=0,dragging=false,axis=null,committed=false,reveal=0;
   item.addEventListener('touchstart',e=>{
-    if(committed)return;
+    if(committed||e.touches.length!==1)return;
     const t=e.touches[0];
     sx=t.clientX;sy=t.clientY;
-    dragging=true;horizontal=false;
-    item.style.transition='none';
-    action.style.transition='none';
-    action.style.width='0px';
-    action.style.backgroundColor='rgb(92,85,87)';
+    dragging=true;axis=null;reveal=0;
+    // Do not change any button style merely because a finger touches a row.
+    resetSwipe(row,false);
   },{passive:true});
   item.addEventListener('touchmove',e=>{
     if(!dragging||committed)return;
-    const t=e.touches[0];
-    const dx=t.clientX-sx,dy=t.clientY-sy;
-    if(!horizontal){
-      if(Math.abs(dx)<4)return;
-      if(Math.abs(dy)>Math.abs(dx)){dragging=false;return}
-      horizontal=true;
+    if(e.touches.length!==1){dragging=false;axis=null;reveal=0;resetSwipe(row,false);return}
+    const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(!axis){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+      if(Math.abs(dy)>=Math.abs(dx)||dx>=0){
+        axis='vertical';dragging=false;resetSwipe(row,false);return;
+      }
+      if(Math.abs(dx)<Math.abs(dy)*1.5)return;
+      axis='horizontal';
+      item.style.transition='none';
+      action.style.transition='none';
       row.classList.add('dragging');
     }
-    if(dx>=0){
-      item.style.transform='translateX(0px)';
-      action.style.width='0px';
-      return;
-    }
-    e.preventDefault();
-    const reveal=Math.min(row.clientWidth,Math.abs(dx));
-    const progress=Math.min(1,reveal/SWIPE_TRIGGER);
+    if(axis!=='horizontal')return;
+    if(e.cancelable)e.preventDefault();
+    reveal=Math.min(row.clientWidth,Math.max(0,-dx));
     item.style.transform='translateX(-'+reveal+'px)';
     action.style.width=reveal+'px';
-    action.style.backgroundColor=mixDeleteColor(progress);
-    if(reveal>=SWIPE_TRIGGER){
-      committed=true;
-      dragging=false;
-      commitSwipe(row,item,action);
-    }
+    action.style.backgroundColor=mixDeleteColor(Math.min(1,reveal/SWIPE_TRIGGER));
   },{passive:false});
   item.addEventListener('touchend',()=>{
     if(committed)return;
     dragging=false;
-    if(horizontal)resetSwipe(row);
-    horizontal=false;
+    if(axis==='horizontal'&&reveal>=SWIPE_TRIGGER){
+      committed=true;commitSwipe(row,item,action);
+    }else resetSwipe(row);
+    axis=null;reveal=0;
   },{passive:true});
   item.addEventListener('touchcancel',()=>{
     if(committed)return;
-    dragging=false;horizontal=false;resetSwipe(row);
+    dragging=false;axis=null;reveal=0;resetSwipe(row,false);
   },{passive:true});
 }
 function bindAllSwipes(){

@@ -46,3 +46,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--trace-blue)!imp
 .trashList{border-radius:9px}.trashRow{border-color:var(--trace-line)}
 @media(min-width:650px){.top{border-radius:0 0 14px 14px;padding:23px}.app{padding-top:0}}
 @media(max-width:350px){.app{padding-left:10px;padding-right:10px}.top{margin-inline:-10px}.statCard span{font-size:9px}.statBuy strong{font-size:16px}}
+
+/* Native vertical scrolling must not leave the delete icon in a pressed state. */
+.swipeRow,.item,.deleteAction{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.swipeRow:not(.dragging):not(.armed):not(.removing) .deleteAction{background:var(--trace-redbg)!important;color:var(--trace-red)!important}
+@media(hover:none){.deleteAction:focus:not(:focus-visible){outline:none!important}}
