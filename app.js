@@ -269,7 +269,7 @@ $('#saveCode').onclick=()=>{
 const SWIPE_TRIGGER=44;
 function mixDeleteColor(progress){
   const p=Math.max(0,Math.min(1,progress));
-  const a=[105,107,118],b=[228,63,80];
+  const a=[105,107,118],b=[105,107,118];
   const v=a.map((n,i)=>Math.round(n+(b[i]-n)*p));
   return 'rgb('+v.join(',')+')';
 }
