@@ -93,3 +93,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--trace-blue)!imp
 .swipeRow:is(.dragging,.armed,.removing),.swipeRow:is(.dragging,.armed,.removing) .deleteAction{background:var(--trace-soft)!important;color:var(--trace-muted)!important;border-color:var(--trace-line)!important}
 .addBox #trashBtn,.addBox #trashBtn:is(.active,:hover,:active,:focus,:focus-visible){background:var(--trace-bg)!important;color:var(--trace-muted)!important;border-color:var(--trace-line)!important;-webkit-tap-highlight-color:transparent;transform:none}
 .swipeRow .deleteAction:focus-visible,.addBox #trashBtn:focus-visible{outline:2px solid var(--trace-blue)!important;outline-offset:2px}
+
+/* Larger shopping item names; preserve card dimensions, green rail and trash controls. */
+.itemName{font-size:20px;line-height:1.2;font-weight:620}

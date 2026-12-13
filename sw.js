@@ -1,5 +1,5 @@
-const CACHE='spesa-v31-neutral-trash';
-const ASSETS=['./','./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./trace-ui.css?v=5','./app.js?v=27','./delete-fix.js?v=3','./manifest.webmanifest?v=20261213-2','./flow-icon-180.png','./flow-icon-192.png','./flow-icon-512.png'];
+const CACHE='spesa-v32-large-type';
+const ASSETS=['./','./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./trace-ui.css?v=6','./app.js?v=27','./delete-fix.js?v=3','./manifest.webmanifest?v=20261213-2','./flow-icon-180.png','./flow-icon-192.png','./flow-icon-512.png'];
 
 const FAST_CACHE=CACHE+"-fast1";
 const scope=new URL(self.registration.scope);
