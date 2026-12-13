@@ -65,3 +65,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--trace-blue)!imp
 @media(min-width:650px){.app{padding-top:36px}.top{margin:0 0 22px;padding:0;border-radius:0}}
 @media(max-width:700px){.app{padding:max(18px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}.top{margin:0 0 16px;padding:0}.top h1{font-size:30px}.spesa-logo{width:40px;height:40px}.stats{margin-bottom:10px}.listPanel{padding:10px;border-radius:20px}.listPanel:before{padding:3px 4px 10px}.itemName{font-size:15px}}
 @media(max-width:360px){.app{padding-inline:10px}.top h1{font-size:27px}.statCard strong,.statBuy strong{font-size:16px}.statCard span{font-size:10px}}
+
+/* Refined Flow controls and short, non-blocking deletion burst. */
+.swipeRow:not(.dragging):not(.armed):not(.removing) .deleteAction{width:44px!important;height:40px;top:7px;right:7px;border:1px solid var(--trace-line);border-radius:11px;background:var(--trace-bg)!important;color:var(--trace-muted)!important;box-shadow:none;padding:0;display:grid;place-items:center}
+.swipeRow:not(.dragging):not(.armed):not(.removing) .deleteAction svg{width:20px;height:20px}
+@media(hover:hover){.swipeRow:not(.dragging):not(.armed):not(.removing) .deleteAction:hover{background:var(--trace-redbg)!important;color:var(--trace-red)!important;border-color:var(--trace-red)}}
+.addBox{grid-template-columns:74px minmax(0,1fr) 48px;gap:7px}
+.addBox .trashTop,.addBox .trashTop.active{position:relative;width:74px;height:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;background:var(--trace-bg);color:var(--trace-muted);border:1px solid var(--trace-line);border-radius:12px;box-shadow:none;padding:3px}
+.addBox .trashTop svg{width:19px;height:19px}
+.recover-label{font-size:10px;font-weight:650;line-height:1.1}
+.trash-count{position:absolute;top:-5px;right:-5px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#246bea;color:white;font-size:10px;font-weight:750;border:2px solid var(--trace-panel);font-variant-numeric:tabular-nums}
+.addBox #itemInput{min-width:0}
+.swipeRow.removing{background:transparent!important;pointer-events:none;animation:flowRowCollapse .34s cubic-bezier(.3,.05,.22,1) forwards;box-shadow:none}
+.swipeRow.removing .item{animation:flowItemPop .23s ease-out forwards;will-change:transform,opacity}
+.swipeRow.removing .deleteAction{animation:flowItemPop .2s ease-out forwards;background:transparent!important;width:44px!important;color:var(--trace-muted)!important}
+@keyframes flowItemPop{0%{opacity:1;transform:scale(1)}25%{opacity:1;transform:scale(1.025)}100%{opacity:0;transform:scale(.88)}}
+@keyframes flowRowCollapse{0%,45%{height:var(--row-h);min-height:var(--row-h);opacity:1}100%{height:0;min-height:0;opacity:0}}
+.delete-burst{position:fixed;z-index:9997;width:0;height:0;pointer-events:none}
+.delete-burst i{position:absolute;width:6px;height:6px;left:-3px;top:-3px;border-radius:2px;background:var(--particle);animation:flowParticle .4s cubic-bezier(.12,.65,.25,1) forwards}
+.delete-burst i:nth-child(3n){border-radius:50%;width:5px;height:5px}
+@keyframes flowParticle{0%{opacity:1;transform:translate(0,0) scale(.5)}20%{opacity:1;transform:translate(calc(var(--dx)*.38),calc(var(--dy)*.38)) scale(1.15)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.25)}}
+@media(max-width:360px){.addBox{grid-template-columns:64px minmax(0,1fr) 48px;gap:5px}.addBox .trashTop,.addBox .trashTop.active{width:64px}.recover-label{font-size:9px}.addBox #itemInput{padding-inline:7px}}
+@media(prefers-reduced-motion:reduce){.swipeRow.removing,.swipeRow.removing .item,.swipeRow.removing .deleteAction{animation:none!important}.delete-burst{display:none!important}}

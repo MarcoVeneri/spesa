@@ -2,6 +2,7 @@ const API='https://nlhxjpartgvplythgzrz.supabase.co';
 const KEY='sb_publishable_uA9EbSMwJ5oFraqP-r5njg_EXtLSjEH';
 const LS_TOKEN='spesa_shared_token',LS_CACHE='spesa_items_cache',LS_TRASH='spesa_trash_cache';
 let token='',items=[],loading=false,refreshSeq=0;
+const pendingDeletes=new Set(), activeBursts=new Set();
 const $=s=>document.querySelector(s);
 
 function toast(m){
@@ -43,7 +44,12 @@ function saveTrash(list){
 function renderTrashBadge(){
   const btn=$('#trashBtn');
   if(!btn)return;
-  btn.classList.toggle('active',trashCached().length>0);
+  const n=trashCached().length;
+  btn.classList.toggle('active',n>0);
+  const badge=$('#trashCount');
+  if(badge){badge.textContent=String(n);badge.hidden=n===0;}
+  btn.setAttribute('aria-label',n?'Recupera '+n+' articoli eliminati':'Recupera articoli eliminati');
+  btn.title=n?'Recupera articoli eliminati ('+n+')':'Recupera articoli eliminati';
 }
 function renderTrash(){
   const list=trashCached();
@@ -83,6 +89,7 @@ function render(){
   $('#setup').hidden=!!token;
   $('#main').hidden=!token;
   if(!token)return;
+  if(activeBursts.size)return;
 
   $('#count').textContent=items.length+' '+(items.length===1?'articolo':'articoli');
   $('#content').innerHTML=items.length?'<div class="list">'+items.map(row).join('')+'</div>':emptyState();
@@ -90,7 +97,7 @@ function render(){
   bindAllSwipes();
 }
 async function refresh(silent=false,force=false){
-  if(!token)return;
+  if(!token||pendingDeletes.size)return;
   if(loading&&!force)return;
   const seq=++refreshSeq;
   loading=true;
@@ -151,29 +158,62 @@ function hapticDelete(){
     if(typeof navigator.vibrate==='function') navigator.vibrate(10);
   }catch{}
 }
+function burstDelete(el){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const r=el.getBoundingClientRect();
+  const layer=document.createElement('div');
+  layer.className='delete-burst';
+  layer.setAttribute('aria-hidden','true');
+  layer.style.left=(r.right-27)+'px';
+  layer.style.top=(r.top+r.height/2)+'px';
+  for(let i=0;i<12;i++){
+    const p=document.createElement('i');
+    const angle=i*Math.PI/6;
+    const distance=24+(i%3)*12;
+    p.style.setProperty('--dx',Math.round(Math.cos(angle)*distance)+'px');
+    p.style.setProperty('--dy',Math.round(Math.sin(angle)*distance)+'px');
+    p.style.setProperty('--spin',(i*49)+'deg');
+    p.style.setProperty('--particle',i%3===0?'#198856':i%3===1?'#246bea':'#8ab5ff');
+    layer.appendChild(p);
+  }
+  document.body.appendChild(layer);
+  setTimeout(()=>layer.remove(),440);
+}
 async function del(id,el){
-  if(!id||!el||el.classList.contains('removing'))return;
-  const previous=items.slice();
-  const removed=items.find(x=>x.id===id);
-  const request=rpc('shopping_delete_item',{p_token:token,p_item_id:id});
+  if(!id||!el||pendingDeletes.has(String(id)))return;
+  id=String(id);
+  const removed=items.find(x=>String(x.id)===id);
+  if(!removed)return;
+  const previousIndex=items.indexOf(removed);
+  pendingDeletes.add(id);
+  activeBursts.add(id);
+  // Invalidate any in-flight read so it cannot interrupt the animation.
+  refreshSeq++; loading=false;
+  resetSwipe(el,false);
+  const request=rpc('shopping_delete_item',{p_token:token,p_item_id:id}).then(()=>true,()=>false);
+  burstDelete(el);
+  hapticDelete();
   el.classList.add('removing');
-  await new Promise(resolve=>setTimeout(resolve,270));
-  items=items.filter(x=>x.id!==id);
+  await new Promise(resolve=>setTimeout(resolve,window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:340));
+  items=items.filter(x=>String(x.id)!==id);
+  activeBursts.delete(id);
+  el.remove();
   render();
   localStorage.setItem(LS_CACHE,JSON.stringify(items));
-  try{
-    await request;
-    if(removed){
-      const t=trashCached();
-      t.unshift({name:removed.name,deletedAt:Date.now()});
-      saveTrash(t);
-    }
-  }catch{
-    items=previous;
+  const ok=await request;
+  if(ok){
+    const t=trashCached();
+    t.unshift({name:removed.name,deletedAt:Date.now()});
+    saveTrash(t);
+    if($('#trashModal').classList.contains('open'))renderTrash();
+  }else{
+    if(!items.some(x=>String(x.id)===id))items.splice(Math.min(previousIndex,items.length),0,removed);
     render();
     localStorage.setItem(LS_CACHE,JSON.stringify(items));
     toast('Eliminazione non salvata');
   }
+  pendingDeletes.delete(id);
+  if(!pendingDeletes.size)refresh(true,true);
 }
 async function restoreTrash(index){
   const t=trashCached();
@@ -229,7 +269,7 @@ $('#saveCode').onclick=()=>{
 const SWIPE_TRIGGER=44;
 function mixDeleteColor(progress){
   const p=Math.max(0,Math.min(1,progress));
-  const a=[92,85,87],b=[231,40,40];
+  const a=[105,107,118],b=[228,63,80];
   const v=a.map((n,i)=>Math.round(n+(b[i]-n)*p));
   return 'rgb('+v.join(',')+')';
 }
@@ -246,16 +286,8 @@ function resetSwipe(row,animate=true){
   action.style.removeProperty('background-color');
 }
 function commitSwipe(row,item,action){
-  row.classList.remove('dragging');
-  row.classList.add('armed');
-  hapticDelete();
-  const w=row.clientWidth;
-  item.style.transition='transform .13s cubic-bezier(.18,.82,.22,1)';
-  action.style.transition='width .13s cubic-bezier(.18,.82,.22,1),background-color .10s linear';
-  action.style.backgroundColor='rgb(231,40,40)';
-  action.style.width=w+'px';
-  item.style.transform='translateX(-100%)';
-  setTimeout(()=>del(row.dataset.id,row),190);
+  resetSwipe(row,false);
+  del(row.dataset.id,row);
 }
 function bindSwipe(row){
   const item=row.querySelector('.item');
