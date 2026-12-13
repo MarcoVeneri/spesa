@@ -1,5 +1,5 @@
-const CACHE='spesa-v28-flow';
-const ASSETS=['./','./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./trace-ui.css?v=3','./app.js?v=25','./delete-fix.js?v=3','./manifest.webmanifest?v=20261213-1','./icon.svg'];
+const CACHE='spesa-v29-flow-png';
+const ASSETS=['./','./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./trace-ui.css?v=3','./app.js?v=25','./delete-fix.js?v=3','./manifest.webmanifest?v=20261213-2','./flow-icon-180.png','./flow-icon-192.png','./flow-icon-512.png'];
 
 const FAST_CACHE=CACHE+"-fast1";
 const scope=new URL(self.registration.scope);
