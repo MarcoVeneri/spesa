@@ -1,7 +1,7 @@
-const CACHE='spesa-v33-typography';
-const ASSETS=['./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./trace-ui.css?v=7','./app.js?v=27','./delete-fix.js?v=3','./manifest.webmanifest?v=20261213-2','./flow-icon-180.png','./flow-icon-192.png','./flow-icon-512.png'];
+const CACHE='spesa-v34-flow-confetti';
+const ASSETS=['./index.html','./styles.css?v=24','./apple-style-2027.css?v=1','./trace-ui.css?v=8','./app.js?v=28','./delete-fix.js?v=3','./manifest.webmanifest?v=20261213-2','./flow-icon-180.png','./flow-icon-192.png','./flow-icon-512.png'];
 const scope=new URL(self.registration.scope), HOME=new URL('index.html',scope).href;
-const isShell=html=>html.includes('name="trace-ui-build" content="8"');
+const isShell=html=>html.includes('name="trace-ui-build" content="9"');
 async function freshShell(){const r=await fetch(HOME,{cache:'no-store'});if(!r.ok||!isShell(await r.clone().text()))throw Error('Updated Spesa shell not yet available');return r;}
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.put(HOME,await freshShell());await Promise.allSettled(ASSETS.slice(1).map(async p=>{const u=new URL(p,scope);const r=await fetch(u,{cache:'reload'});if(r.ok)await c.put(u,r)}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('spesa-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
