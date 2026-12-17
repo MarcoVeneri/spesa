@@ -292,10 +292,29 @@ function commitSwipe(row,item,action){
   resetSwipe(row,false);
   del(row.dataset.id,row);
 }
+// Edge on iOS uses WebKit: a real tap on a native switch can provide the system tick.
+function attachIosDeleteTick(row,action){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(!ios||typeof navigator.vibrate==="function"||row.querySelector(".spesa-haptic-tap"))return;
+  const tap=document.createElement("label");
+  tap.className="spesa-haptic-tap";
+  tap.setAttribute("aria-hidden","true");
+  const input=document.createElement("input");
+  input.type="checkbox";
+  input.setAttribute("switch","");
+  input.tabIndex=-1;
+  tap.appendChild(input);
+  row.appendChild(tap);
+  // Only the real label tap activates the native switch. Forward the action once.
+  input.addEventListener("change",()=>{
+    if(!action.disabled&&!row.classList.contains("removing"))action.click();
+  });
+}
 function bindSwipe(row){
   const item=row.querySelector('.item');
   const action=row.querySelector('.deleteAction');
   if(!item||!action)return;
+  attachIosDeleteTick(row,action);
   let sx=0,sy=0,dragging=false,axis=null,committed=false,reveal=0;
   item.addEventListener('touchstart',e=>{
     if(committed||e.touches.length!==1)return;
