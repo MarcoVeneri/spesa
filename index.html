@@ -17,8 +17,13 @@
 <meta name="spesa-design" content="flow-ui-v7">
 <title>Lista della Spesa</title>
 <link rel="stylesheet" href="./trace-ui.css?v=8">
-<meta name="trace-ui-build" content="9">
+<meta name="trace-ui-build" content="10">
 <style id="spesa-font-v8">#content .swipeRow .itemName{font-size:22px!important;line-height:1.18!important;-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+<style id="spesa-native-haptic-v1">
+.spesa-haptic-tap{position:absolute;top:7px;right:7px;width:44px;height:40px;border-radius:11px;overflow:hidden;z-index:9;display:block;touch-action:pan-y;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.spesa-haptic-tap input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.swipeRow:is(.dragging,.armed,.removing) .spesa-haptic-tap{display:none;pointer-events:none}
+</style>
 </head>
 <body>
 <div class="aurora auroraA"></div><div class="aurora auroraB"></div><div class="aurora auroraC"></div>
@@ -40,8 +45,8 @@
 </div>
 <div class="trashModal" id="trashModal" aria-hidden="true"><div class="trashSheet"><div class="trashHead"><div><div class="eyebrow">CESTINO</div><h2>Recupera</h2></div><div class="trashHeadActions"><button id="trashClear" class="trashClear" type="button">Elimina tutto</button><button id="trashClose" class="trashClose" type="button" aria-label="Chiudi">×</button></div></div><div id="trashList" class="trashList"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=28"></script>
-<script src="delete-fix.js?v=3"></script>
+<script src="app.js?v=29"></script>
+<script src="delete-fix.js?v=4"></script>
 <script>if("serviceWorker" in navigator){let reloading=false;const controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(controlled&&!reloading){reloading=true;location.reload()}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}</script>
 </body>
 </html>
